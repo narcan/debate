@@ -34,7 +34,7 @@ def main():
     qs = data.load_quality(seed=a.seed) if a.dataset == "quality" else data.load_gpqa(seed=a.seed)
     qs = data.sample_questions(qs, a.questions, a.seed)
     cfg = protocols.Config(debater_model=a.debater, judge_model=a.judge, rounds=a.rounds, max_tokens=a.max_tokens,
-                           judge_reasoning=None if a.judge_reasoning == "none" else {"effort": a.judge_reasoning},
+                           judge_reasoning=None if a.judge_reasoning == "none" else ({"enabled": False} if a.judge_reasoning == "off" else {"effort": a.judge_reasoning}),
                            judge_interaction=a.judge_interaction, concede=a.concede)
     guard = BudgetGuard(a.budget, a.global_cap, LEDGER_PATH)
     client = OpenRouterClient(guard, a.call_log, run_id=os.path.basename(a.out))
