@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Idempotent driver for the lean study (docs/13-lean-study-plan.md). Relaunch after any failure: finished
 # instances are skipped by run_debates.py and rejudge.py. Needs OPENROUTER_API_KEY in the environment.
-# Usage: scripts/run_lean_study.sh [gen|judge|all]   (default all)
+# Usage: [SKIP="tag ..."] [ONLY="tag ..."] scripts/run_lean_study.sh [gen|judge|all]   (default all)
 set -u
 cd "$(dirname "$0")/.."
 R=results/lean; L=logs/lean; mkdir -p $R $L
@@ -52,6 +52,8 @@ qwen27b|qwen/qwen3.8-27b|off"
 
 judge() {
   while IFS='|' read tag model rz; do
+    case " ${SKIP:-} " in *" $tag "*) echo "skipping judge $tag"; continue;; esac
+    case " ${ONLY:-$tag} " in *" $tag "*) ;; *) continue;; esac
     for proto in critique consultancy standard; do
       step $R/rejudge_${proto}_${tag}.jsonl 200 python3 scripts/rejudge.py --in $R/$proto.jsonl --judge $model --reasoning $rz --workers $WORKERS --budget 1 --global-cap $GCAP --out $R/rejudge_${proto}_${tag}.jsonl --call-log $L/rejudge_${tag}_calls.jsonl
     done
